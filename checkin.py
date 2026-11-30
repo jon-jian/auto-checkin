@@ -148,6 +148,22 @@ def _is_token_expired(status_code, resp):
     return False
 
 
+def _payload(resp):
+    """安全提取响应中的 data 字段（兼容 data 为 null / 非对象的情况）"""
+    if not isinstance(resp, dict):
+        return {}
+    data = resp.get("data", resp)
+    return data if isinstance(data, dict) else {}
+
+
+def _is_checked_in(data, today):
+    """判断今日是否已签到，兼容 checkin_dates 为 null / 非列表的情况"""
+    if data.get("today_checked_in", False):
+        return True
+    dates = data.get("checkin_dates")
+    return isinstance(dates, list) and today in dates
+
+
 def build_headers(token):
     """构造请求头"""
     return {
@@ -180,12 +196,11 @@ def codebuddy_checkin(token):
         log(f"[CodeBuddy] 状态查询失败: HTTP {status_code}")
         return False, f"状态查询失败 (HTTP {status_code})", False
 
-    data = resp.get("data", resp)
+    data = _payload(resp)
     today = datetime.date.today().isoformat()
-    checkin_dates = data.get("checkin_dates", [])
 
-    if data.get("today_checked_in", False) or today in checkin_dates:
-        streak = data.get("streak_days", "未知")
+    if _is_checked_in(data, today):
+        streak = data.get("streak_days") or "未知"
         log(f"[CodeBuddy] 今日已签到，连续 {streak} 天")
         return True, f"今日已签到，连续 {streak} 天", True
 
@@ -205,11 +220,10 @@ def codebuddy_checkin(token):
     # 3. 二次确认
     time.sleep(2)
     status_code2, resp2 = post_json(CB_STATUS_URL, headers)
-    data2 = resp2.get("data", resp2) if status_code2 == 200 else {}
-    checkin_dates2 = data2.get("checkin_dates", [])
+    data2 = _payload(resp2) if status_code2 == 200 else {}
 
-    if data2.get("today_checked_in", False) or today in checkin_dates2:
-        streak = data2.get("streak_days", "未知")
+    if _is_checked_in(data2, today):
+        streak = data2.get("streak_days") or "未知"
         log(f"[CodeBuddy] 签到成功! 连续 {streak} 天")
         return True, f"签到成功! 连续 {streak} 天", False
     else:
