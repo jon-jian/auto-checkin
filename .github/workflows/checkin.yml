@@ -21,9 +21,10 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: 运行签到脚本
+      - name: 运行签到脚本（CodeBuddy + Trae）
         env:
           CODEBUDDY_TOKEN: ${{ secrets.CODEBUDDY_TOKEN }}
+          TRAE_TOKEN: ${{ secrets.TRAE_TOKEN }}
           SC_KEY: ${{ secrets.SC_KEY }}
           WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
         run: python checkin.py
