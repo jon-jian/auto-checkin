@@ -69,7 +69,7 @@
 | `SC_KEY` | Server 酱 sendkey | 可选，用于微信推送通知 |
 | `WEBHOOK_URL` | 通用 Webhook 地址 | 可选，POST JSON 通知 |
 
-两个 Token 至少配置一个；未配置的平台会在结果里标记为 ⚪ 并跳过。
+两个 Token 至少配置一个；未配置的平台会在结果里标记为「未配置」并跳过。
 
 ### 4. 启用 Actions
 
@@ -89,13 +89,13 @@ GitHub Actions 的 cron 可能有 5-15 分钟延迟，属正常现象。每天�
 
 ## 推送通知
 
-标题固定为一行，直接看两个平台的结果：
+标题固定为一行纯文字（微信通知不支持 emoji，会直接丢掉），直接看两个平台的结果：
 
 ```
-签到｜CodeBuddy ✅  Trae ✅     # 都成功（或都已签到）
-签到｜CodeBuddy ✅  Trae ❌     # Trae 失败
-签到｜CodeBuddy ❌  Trae ✅     # CodeBuddy 失败
-签到｜CodeBuddy ⚪  Trae ✅     # CodeBuddy 未配置 Token
+签到｜CodeBuddy成功  Trae成功     # 都成功（或都已签到）
+签到｜CodeBuddy成功  Trae失败     # Trae 失败
+签到｜CodeBuddy失败  Trae成功     # CodeBuddy 失败
+签到｜CodeBuddy未配置  Trae成功   # CodeBuddy 没有配 Token
 ```
 
 正文会逐行给出每个平台的明细（积分、已签到、失败原因），Token 临近过期时额外加一行 ⚠️ 提醒。

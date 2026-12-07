@@ -393,10 +393,11 @@ def run_one(name, token, func, warn_days):
     return result
 
 
-def status_icon(result):
+def status_text(result):
+    """标题用纯文字状态，微信通知不支持 emoji，会直接丢掉"""
     if result["ok"] is None:
-        return "⚪"
-    return "✅" if result["ok"] else "❌"
+        return "未配置"
+    return "成功" if result["ok"] else "失败"
 
 
 def main():
@@ -426,8 +427,8 @@ def main():
         run_one("Trae", trae_token, trae_checkin, warn_days),
     ]
 
-    # 简洁标题：一眼看出两个平台的成功/失败（⚪ 表示未配置）
-    title = f"签到｜CodeBuddy {status_icon(results[0])}  Trae {status_icon(results[1])}"
+    # 简洁标题：一眼看出两个平台的成功/失败（未配置表示没有对应 Token）
+    title = f"签到｜CodeBuddy{status_text(results[0])}  Trae{status_text(results[1])}"
 
     # 正文逐行列出明细
     lines = []
@@ -436,15 +437,15 @@ def main():
     for r in results:
         if r["ok"] is None:
             continue
-        icon = "✅" if r["ok"] else "❌"
-        lines.append(f"{r['name']}: {icon} {r['msg']}")
+        state = "成功" if r["ok"] else "失败"
+        lines.append(f"{r['name']}: {state} - {r['msg']}")
         if not r["ok"]:
             all_ok = False
             need_push = True
         elif not r["already"]:
             need_push = True
         if r["warning"]:
-            lines.append(f"⚠️ {r['name']} {r['warning']}")
+            lines.append(f"提醒: {r['name']} {r['warning']}")
             need_push = True
 
     body = "\n".join(lines)
